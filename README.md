@@ -1,5 +1,6 @@
-# Подготовка к Listening
+# Подготовка к экзаменам по китайскому
 
-Тренажёр по аудированию, уроки 11–23. Открыть: https://salsga.github.io/listening/
+- Listening, уроки 11–23: https://salsga.github.io/listening/
+- Speaking, 150 вариантов: https://salsga.github.io/listening/speaking/
 
-Сайт статический: `index.html` и файлы рядом, записи в папке `a`. Прогресс хранится в браузере.
+Сайт статический, прогресс хранится в браузере.
