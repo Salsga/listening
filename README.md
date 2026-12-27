@@ -3,6 +3,7 @@
 - Listening, уроки 11–23: https://salsga.github.io/listening/
 - Speaking, 150 вариантов: https://salsga.github.io/listening/speaking/
 - Тренажёр слов и грамматики (Chinese Vocabulary & Grammar Trainer): https://salsga.github.io/listening/trainer/
+- Speaking, повторение за 30 минут перед экзаменом: https://salsga.github.io/listening/final/
 
 Сайт статический, прогресс хранится в браузере.
 
@@ -11,3 +12,5 @@
 Произношение иероглифов в карточках (`a/z*.mp3`): записи дикторов Chen Wang и Yue Tan из набора [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Hugo Pierre Lopez, Nicolas Vion), лицензия [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), собраны в общие файлы. Это не аудио учебника.
 
 Звук в `trainer/a/` (им же пользуется приложение Speaking через `speaking/rec.js`): слова и слоги из того же набора Audio-CMN (CC BY-SA 4.0, обрезаны и собраны в общие файлы), фразы и часть слов синтезированы моделями Matcha-TTS (icefall zh-en и baker) и Kokoro через sherpa-onnx, чтение задано пиньинем. Каждая запись проверена четырьмя распознавателями и двумя моделями звуков с тонами, неподтверждённые перечислены в `AUDX` в `trainer/gen.js`. Файлы версионируются через `?v=N` в `trainer/index.html`: после правок увеличь номер.
+
+Папка `final/` собирается скриптом из `speaking/data-v6.js` и `trainer/`, звук в `final/a/` взят из `trainer/a/` без изменений (те же источники и лицензии). Шрифты: LXGW WenKai (сокращён до нужных иероглифов) и Onest, лицензия SIL OFL 1.1.
