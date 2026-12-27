@@ -2,7 +2,7 @@
 window.Trainer=(()=>{
 const W={},Z={},topics=[],S={},Q={},TW={};
 for(const l of WORDS.trim().split('\n')){const[h,py,ru,ex]=l.split('|');W[h]={h,py,ru,ex}}
-for(const l of CHARS.trim().split('\n')){const[h,py,ru,w]=l.split('|');Z[h]={h,py,ru,w:w.split('; ').map(x=>{const m=x.match(/^(T?[\u4e00-\u9fff]+) (.+?) ((?:[а-яёА-ЯЁ0-9(]).*)$/);return m?[m[1],m[2],m[3]]:[x,'','']})}}
+for(const l of CHARS.trim().split('\n')){const[h,py,ru,w]=l.split('|');Z[h]={h,py,ru,w:w.split('; ').filter(Boolean).map(x=>{const m=x.match(/^(T?[\u4e00-\u9fff]+) (.+?) ((?:[а-яёА-ЯЁ0-9(]).*)$/);return m?[m[1],m[2],m[3]]:[x,'','']})}}
 for(const h in window.ZX||{})Z[h]??={h,py:ZX[h][0],ru:ZX[h][1],w:[]};
 const COMBO={};for(const h in Z)for(const[w,py,ru]of Z[h].w)COMBO[w]??={h:w,py,ru};
 const info=w=>W[w]||Z[w]||COMBO[w]||null;
@@ -21,9 +21,7 @@ function addSent(t,txt){let p='';
   if(/有一?[个本只张]/.test(h))s.acc.push(h.replace(/有一[个本只张]/,'有'));
   t.sent.push(s);S[h]??=s}}
 function topic(t){topics.push(t);t.words=t.groups.flatMap(g=>g[1].split(' '));t.words=[...new Set(t.words)];t.words.forEach(w=>(TW[w]??=[]).push(t));t.sent=[];addSent(t,t.s);
- t.scenes.forEach((c,i)=>c.q.forEach((q,j)=>{const id=`${t.id}-${i}-${j}`,qt=q[0].split(' '),A=q[2].map(x=>x.split(' ')),at=A[0];
-  Q[id]={id,topic:t,scene:c,i,q:qt,qh:qt.join(''),ru:q[1],t:at,h:at.join(''),aru:q[3],acc:A.map(x=>x.join('')),short:A.flatMap(shorts).map(x=>x.join('')),w:[...new Set(at.map(x=>t.link?.[x]||x))]}}))}
-function shorts(a){const o=[],i=a.indexOf('在'),k=a.findIndex(x=>x==='有'||x==='是');if(i>0)o.push(a.slice(i),a.slice(i+1));if(k>0)o.push(a.slice(k),a.slice(k+1).filter(x=>!/^(一|两)[个本只张把]$/.test(x)));const g=a.findIndex(x=>x==='更'||x==='比');if(g>0)o.push(a.slice(0,g));return o.filter(x=>x.length)}
+}
 // ---------- проверка ответа
 // Распознавание часто пишет числа цифрами: 8:05, 25块
 const DG='零一二三四五六七八九';
@@ -87,7 +85,7 @@ const wpc=w=>SK.reduce((a,k)=>a+PC[peek('w',w,k)[0]],0)/SK.length;
 const known=w=>SK.every(k=>peek('w',w,k)[0]>=2);
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const ppc=p=>avg(['b','x'].map(k=>PC[peek('p',p,k)[0]]));
-const tpc=t=>Math.round(t.pats.length?.7*avg(t.words.map(wpc))+.3*avg(t.pats.map(p=>ppc(p.id))):avg(t.words.map(wpc)));
+const tpc=t=>Math.round(avg(t.words.map(wpc)));
 const gpc=g=>Math.round(avg(g[1].split(' ').map(wpc)));
 // Важность: недавние ошибки, затем срок повторения, затем новое, затем выученное
 function pri(c,i=0){const t=Date.now(),[l,due,err,at]=c;let v;if(at&&l<2&&err&&due<=t)v=90+Math.min(err,5)*6;else if(l>0&&due<=t)v=62-l*4+Math.min(err,5)*2;else if(!at)v=46-i*.5;else if(l===0)v=70;else v=10-l*3+Math.min(err,5);return v+Math.random()*12}
@@ -104,21 +102,21 @@ const mk={
  pick:(w,v,t)=>({g:'pick',v,w,o:v==='py'?shuf([W[w].py,...tones(W[w].py)]):wordOpts(w,t)}),
  spick:s=>{const T=s.topic,o=[];for(const x of[...shuf(T.sent.filter(x=>x.p===s.p)),...shuf(T.sent)]){if(o.length>2)break;if(x!==s&&x.ru!==s.ru&&!o.includes(x.ru)&&!x.acc.some(a=>s.acc.includes(a)))o.push(x.ru)}return{g:'pick',v:'sr',s:s.h,o:shuf([s.ru,...o])}},
  build:s=>{let o=[...s.t];if(peek('s',s.h)[0]>0){const x=shuf(['是','很','比','在','有'].filter(c=>!s.h.includes(c)))[0];if(x)o.push(x)}let r,n=0;do r=shuf(o);while(r.join()===o.join()&&n++<9);return{g:'build',s:s.h,o:r}},
- pic:q=>q.scene?{g:'pic',q:q.id}:{g:'say',k:'pic',id:q.id},qa:q=>({g:'say',k:'pic',id:q.id}),write:s=>({g:'write',s:s.h}),wword:w=>({g:'write',w}),
+ pic:q=>q.img?{g:'pic',q:q.id}:{g:'say',k:'pic',id:q.id},qa:q=>({g:'say',k:'pic',id:q.id}),write:s=>({g:'write',s:s.h}),wword:w=>({g:'write',w}),
  say:(k,id)=>({g:'say',k,id})};
 const VS=[['k','zh'],['r','py'],['a','au'],['t','ru']];
 const weakV=w=>by(VS,([k])=>pri(peek('w',w,k)))[0][1];
 const sentPri=(s,i)=>pri(peek('s',s.h),i)+(s.p?100-ppc(s.p):0)*.1;
 const pool=(t,n,k)=>by(t.words,(w,i)=>(k?pri(peek('w',w,k),i):Math.max(...['k','r','a','t'].map(x=>pri(peek('w',w,x),i))))).slice(0,n);
-const qpool=t=>by(Object.values(Q).filter(q=>q.topic===t&&q.scene),(q,i)=>pri(peek('q',q.id),i*.6));
-function sceneQs(t,n){const o=[];for(const q of qpool(t)){if(o.length>=n)break;if(o.includes(q))continue;const same=Object.values(Q).filter(x=>x.scene===q.scene);o.push(...by(same,x=>pri(peek('q',x.id))).slice(0,Math.min(3,n-o.length)))}return o}
+const qpool=t=>by(Object.values(Q).filter(q=>q.topic===t&&q.img),(q,i)=>pri(peek('q',q.id),i*.6));
+const sceneQs=(t,n)=>qpool(t).slice(0,n);
 const cards=ws=>{const o=[];for(let i=0;i<ws.length;i+=4){const c=ws.slice(i,i+4),n=c.filter(w=>!P.w[w]);o.push(...n.map(mk.card),...shuf(c).map(mk.card))}return o};
 const GAMES={
  card:t=>cards(pool(t,8)),
  read:t=>pool(t,8,'r').map(w=>mk.say('w',w)),
  tr:t=>pool(t,10,'k').map(w=>mk.pick(w,'zh',t)),
  ear:t=>pool(t,12,'a').filter(w=>w!=='上'&&w!=='里').slice(0,10).map(w=>mk.pick(w,'au',t)),
- qa:t=>by(Object.values(Q).filter(q=>q.topic===t),(q,i)=>pri(peek('q',q.id),i*.6)+(q.scene?0:8)).slice(0,8).map(mk.qa),
+ qa:t=>by(Object.values(Q).filter(q=>q.topic===t),(q,i)=>pri(peek('q',q.id),i*.6)+(q.img?0:8)).slice(0,8).map(mk.qa),
  pick:t=>[...pool(t,8).map(w=>mk.pick(w,weakV(w),t)),...pool(t,6,'a').filter(w=>w!=='上'&&w!=='里').slice(0,2).map(w=>mk.pick(w,'au',t)),...by(t.sent,sentPri).slice(0,2).map(mk.spick)],
  build:t=>by(t.sent,sentPri).slice(0,8).map(mk.build),
  pic:t=>sceneQs(t,8).map(mk.pic),
@@ -145,29 +143,31 @@ function rest(){const w=by(dueW(),w=>Math.max(...SK.map(k=>peek('w',w,k)[3]?pri(
 // Статус: 0 новое, 1 изучаю, 2 узнаю, 3 правильно читаю, 4 уверенно знаю. Каждая ступень требует двух верных ответов с перерывом
 const lv=(w,k)=>peek('w',w,k)[0];
 const stat=w=>!P.w[w]?0:known(w)?4:lv(w,'r')>1&&lv(w,'k')>0?3:lv(w,'k')>1?2:1;
-const sp={words:[],items:{},X:[],refs:{},freq:{}};
+const sp={words:[],check:[],items:{},X:[],refs:{},freq:{}};
 const segW=s=>{const o=[];for(let i=0;i<s.length;){let n=Math.min(5,s.length-i);for(;n>1&&!W[s.substr(i,n)];n--);o.push(s.substr(i,n));i+=n}return o};
 function speaking(txt,data){let t=null,g=null;const own=new Set,all=[];
  for(const l of txt.trim().split('\n')){if(!l)continue;const c=l[0],b=l.slice(1);
-  if(c==='#'){const[id,ru,zh,py,sign,color,dark,goal]=b.split('|');t={id,ru,zh,py,sign,color,dark,goal,groups:[],pats:[],scenes:[],s:'',qa:[],sp:1};all.push(t)}
+  if(c==='#'){const[id,ru,zh,py,sign,color,dark,goal]=b.split('|');t={id,ru,zh,py,sign,color,dark,goal,groups:[],pats:[],s:'',qa:[],sp:1};all.push(t)}
   else if(c==='+'){t={ext:topics.find(x=>x.id===b),groups:[],s:'',qa:[]};all.push(t)}
   else if(c==='='){g=[b,[]];t.groups.push(g)}
   else if(c==='@')g=null;
-  else if(c==='?'){const[q,ru,a,aru,img]=b.split('|');t.qa.push([q,ru,a.split(';'),aru,img])}
+  else if(c==='?'){const[q,ru,a,aru,img,n]=b.split('|');t.qa.push([q,ru,a.split(';'),aru,img,n])}
   else if(g){const[h,py,ru,ex]=l.split('|');if(py)W[h]={h,py,ru,ex};g[1].push(h);own.add(h)}
   else t.s+=l+'\n'}
  for(const x of all){x.groups=x.groups.map(g=>[g[0],g[1].join(' ')]);const T=x.ext||x;
   if(x.ext){const has=new Set(T.words);for(const g of x.groups){const n=g[1].split(' ').filter(w=>!has.has(w));T.groups.push([g[0],n.join(' ')]);n.forEach(w=>(TW[w]??=[]).push(T));T.words.push(...n)}addSent(T,x.s)}else topic(T);
-  x.qa.forEach((q,j)=>{const id=`${T.id}-q${j}`,qt=q[0].split(' '),A=q[2].map(y=>y.split(' '));Q[id]={id,topic:T,scene:null,img:q[4]||'',q:qt,qh:qt.join(''),ru:q[1],t:A[0],h:A[0].join(''),aru:q[3],acc:A.map(y=>y.join('')),short:[],w:[...new Set(A[0])]}})}
+  x.qa.forEach((q,j)=>{const id=`${T.id}-q${q[5]??j}`,qt=q[0].split(' '),A=q[2].map(y=>y.split(' '));Q[id]={id,topic:T,img:q[4]||'',q:qt,qh:qt.join(''),ru:q[1],t:A[0],h:A[0].join(''),aru:q[3],acc:A.map(y=>y.join('')),short:[],w:[...new Set(A[0])]}})}
  for(const c in data.C){const v=data.C[c];Z[c]??={h:c,py:v[0],ru:v[1],w:[]}}
  for(const w of own)if(w.length>1)for(const c of new Set(w)){const z=Z[c];if(z&&z.w.length<6&&!z.w.some(y=>y[0]===w))z.w.push([w,W[w].py,W[w].ru])}
- sp.X=data.X;sp.items=data.items;sp.chars=Object.keys(data.C);
+ sp.X=data.X;sp.items=data.items;sp.check=data.check||[];sp.chars=Object.keys(data.C);
  const parts={};for(const l of data.parts.split(' ')){const[a,b]=l.split(':');parts[a]=b.split(',')}
  for(const id in sp.items)sp.items[id].L.forEach(L=>{L.t=segW(L.h);L.t.forEach(w=>W[w]&&own.add(w));const ws=new Set(L.t.flatMap(w=>[w,...(parts[w]||[])]));for(const w of ws)if(W[w]){const r=sp.refs[w]??=[],o=r.find(y=>y.id===id);if(!o)r.push({id,L});else if(o.L.k==='alt'&&L.k!=='alt')o.L=L}});
  sp.words=[...own];
  const inV={};sp.X.forEach((x,v)=>x.forEach((a,i)=>a.forEach(n=>(inV['rwpt'[i]+(n+1)]??=[]).push(v+1))));
  for(const id in sp.items)sp.items[id].v=inV[id]||(id==='x1'?sp.X.map((_,i)=>i+1):[]);
  for(const w of own)sp.freq[w]=new Set((sp.refs[w]||[]).flatMap(r=>r.L.k==='alt'||r.id==='x1'?[]:sp.items[r.id].v)).size}
+// Правила к темам, см. rules.js: у каждого правила свои фразы из той же темы
+function rules(o){for(const id in o){const t=topics.find(x=>x.id===id);for(const p of o[id]){t.pats.push(p);for(const h of p.s.split(' '))for(const s of t.sent)if(s.h===h){s.p=p.id;if(S[h]&&!S[h].p)S[h].p=p.id}}}}
 const varIds=v=>sp.X[v-1].flatMap((a,i)=>a.map(n=>'rwpt'[i]+(n+1)));
 const varWords=v=>{const ids=new Set(varIds(v));return sp.words.filter(w=>(sp.refs[w]||[]).some(r=>ids.has(r.id)&&r.L.k!=='alt'))};
 const spc=ws=>Math.round(avg((ws||sp.words).map(wpc)));
@@ -178,4 +178,4 @@ function drill(ws,n=5){const nw=ws.filter(w=>!P.w[w]).slice(0,n),old=by(ws.filte
 const byFreq=()=>[...sp.words].sort((a,b)=>sp.freq[b]-sp.freq[a]);
 // Слова, где путаются тоны: ошибки в чтении, которые ещё не исправлены
 const toneBad=()=>Object.keys(P.w).filter(w=>TW[w]&&peek('w',w,'r')[2]&&lv(w,'r')<2);
-return{by,pri,shuf,weakV,sp,speaking,stat,lv,flag,setFlag,flagged,varIds,varWords,spc,drill,byFreq,toneBad,W,Z,S,Q,TW,COMBO,topics,topic,info,seg,pyOf,end,isQ,clean,canon,check,lcs,P,merge,mark,peek,wpc,known,ppc,tpc,gpc,SK,SKN,PC,GAMES,smart,review,dueW,hard,errs,mk,HAN,up}})();
+return{by,pri,shuf,weakV,sp,speaking,rules,stat,lv,flag,setFlag,flagged,varIds,varWords,spc,drill,byFreq,toneBad,W,Z,S,Q,TW,COMBO,topics,topic,info,seg,pyOf,end,isQ,clean,canon,check,lcs,P,merge,mark,peek,wpc,known,ppc,tpc,gpc,SK,SKN,PC,GAMES,smart,review,dueW,hard,errs,mk,HAN,up}})();

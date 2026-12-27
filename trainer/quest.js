@@ -52,7 +52,7 @@ const where=t=>Pix.where(8,t);
 const sent=()=>{const know=w=>seen(w)||!T.TW[w];return by(Object.values(T.S).filter(s=>s.t.length>1),s=>pri(peek('s',s.h))+(s.w.every(know)?60:0)-s.w.filter(w=>!know(w)).length*12).slice(0,6).map(mk.build)};
 // ---------- босс темы: перевод, чтение, произношение и предложения
 const LIVES=3;
-function boss(t){const w=shuf(t.words),at=(i,n)=>Array.from({length:n},(_,j)=>w[(i+j)%w.length]),qa=shuf(Object.values(T.Q).filter(q=>q.topic===t&&!q.scene))[0],ss=shuf(t.sent.filter(s=>s.t.length>1)).slice(0,qa?2:3);
+function boss(t){const w=shuf(t.words),at=(i,n)=>Array.from({length:n},(_,j)=>w[(i+j)%w.length]),qa=shuf(Object.values(T.Q).filter(q=>q.topic===t))[0],ss=shuf(t.sent.filter(s=>s.t.length>1)).slice(0,qa?2:3);
  return[...mix([...at(0,3).map(x=>mk.pick(x,'zh',t)),...at(3,2).map(x=>Pix.quiz(x)?Pix.mk(x):mk.pick(x,'ru',t)),...at(5,2).map(x=>mk.pick(x,'py',t))]),...at(7,3).map(x=>mk.say('w',x)),...ss.map(mk.build),...(qa?[mk.qa(qa)]:[])]}
 const won=t=>P.b[t.id]?.[0]||0,win=(t,pc)=>{P.b[t.id]=[Date.now(),Math.max(pc,P.b[t.id]?.[1]||0)]};
 // Рекорды: true, если результат лучше прежнего
