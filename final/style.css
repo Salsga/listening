@@ -46,6 +46,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
 .forgot{color:var(--red);min-height:44px;font-weight:600;justify-self:center;padding:6px 18px}
 .over{background:var(--yel);color:var(--dk);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;line-height:1.25}.over button{text-decoration:underline;text-underline-offset:3px;min-height:40px;flex:none;font-weight:650}
 .kd{color:var(--soft);font-size:16px}.hard{color:var(--red)}
+.low{align-items:center}.ft .low .forgot{justify-self:auto}.pyb{min-height:46px;border-radius:14px;padding:8px 6px;font-weight:600;color:var(--blu);box-shadow:inset 0 0 0 1.5px var(--blu);white-space:nowrap}.pyb[aria-pressed=true]{background:var(--blu);color:var(--dk)}
 /* слово */
 .word{text-align:center;display:grid;justify-items:center;gap:8px}.word .hz{font-size:min(calc(78vw/var(--n)),calc(30vh/1.1),168px);line-height:1.08;white-space:nowrap}
 .ct{display:flex;justify-content:center}.ct svg{width:min(calc(78vw/var(--n)),20vh,168px);height:34px;overflow:visible}.ct path{fill:none;stroke:var(--blu);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.ct circle{fill:var(--blu)}
