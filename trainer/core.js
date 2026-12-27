@@ -165,6 +165,8 @@ function speaking(txt,data){let t=null,g=null;const own=new Set,all=[];
  sp.words=[...own];
  const inV={};sp.X.forEach((x,v)=>x.forEach((a,i)=>a.forEach(n=>(inV['rwpt'[i]+(n+1)]??=[]).push(v+1))));
  for(const id in sp.items)sp.items[id].v=inV[id]||(id==='x1'?sp.X.map((_,i)=>i+1):[]);
+ // Дополнительные вопросы не входят в билеты: rel это задания, к которым они относятся, rv это варианты с этими заданиями
+ sp.extra={};for(const id in sp.items){const it=sp.items[id];if(it.rel){it.rv=[...new Set(it.rel.flatMap(r=>sp.items[r].v))].sort((a,b)=>a-b);it.rel.forEach(r=>(sp.extra[r]??=[]).push(id))}}
  for(const w of own)sp.freq[w]=new Set((sp.refs[w]||[]).flatMap(r=>r.L.k==='alt'||r.id==='x1'?[]:sp.items[r.id].v)).size}
 // Правила к темам, см. rules.js: у каждого правила свои фразы из той же темы
 function rules(o){for(const id in o){const t=topics.find(x=>x.id===id);for(const p of o[id]){t.pats.push(p);for(const h of p.s.split(' '))for(const s of t.sent)if(s.h===h){s.p=p.id;if(S[h]&&!S[h].p)S[h].p=p.id}}}}
