@@ -17,7 +17,7 @@ const DRAW={桌子:()=>svg(at('table',130,150,1.05),'0 0 260 170'),杯子:()=>sv
  抽屉:()=>svg('<rect x="20" y="14" width="190" height="176" rx="10" fill="#a8743f"/><rect x="34" y="28" width="162" height="42" rx="5" fill="#c98d52"/><circle cx="115" cy="49" r="7" fill="#f4d58a"/><rect x="34" y="128" width="162" height="48" rx="5" fill="#c98d52"/><circle cx="115" cy="152" r="7" fill="#f4d58a"/><path d="M34 80H196L216 104H14Z" fill="#5f3f22"/><path d="M60 80L74 98H150L142 80Z" fill="#f5f1e6"/><rect x="10" y="102" width="210" height="44" rx="6" fill="#dba468"/><circle cx="115" cy="124" r="8" fill="#f4d58a"/>','0 0 230 200')};
 const key=w=>SAME[w]||w;
 const has=w=>!!(M[w]||LOC[key(w)]||key(w) in DIR||DRAW[w]);
-function html(w,c=''){const k=key(w);if(M[w])return`<img class="px ${PH.has(M[w])?'ph':''} ${c}" src="pi/${M[w]}.webp" alt="" draggable="false">`;return`<span class="px dw ${LOC[k]?'lc':''} ${c}">${LOC[k]?svg(LOC[k]()):k in DIR?compass(DIR[k]):DRAW[w]()}</span>`}
+function html(w,c=''){const k=key(w);if(M[w])return`<img class="px ${PH.has(M[w])?'ph':''} ${c}" src="${window.PI?.[M[w]]||`pi/${M[w]}.webp`}" alt="" draggable="false">`;return`<span class="px dw ${LOC[k]?'lc':''} ${c}">${LOC[k]?svg(LOC[k]()):k in DIR?compass(DIR[k]):DRAW[w]()}</span>`}
 // ---------- вопрос по картинке: годятся только однозначные картинки
 const NOQ=new Set('水果 照片 谢谢 药店 电影院 图书馆 饭馆 买 送 红 蓝 头发 外面 旁边 上 里 上边 下边 里边 前边 后边 早上 房子 宿舍 运动场 家庭 看书 酸 甜 长 短'.split(' '));
 const COL='红色 蓝色 绿色 黄色 黑色 白色 灰色 棕色 粉色 紫色 橙色'.split(' '),SEA='春天 夏天 秋天 冬天'.split(' '),NEAR=['家 房子 家庭','商店 超市','茶 杯子 咖啡 饮料 碗','书 图书馆 看书','包 书包','火车 地铁','衣服 T恤','自行车 骑车','医院 大夫 药店','电影 电影院','点心 虾饺 肠粉','学校 老师 学生','铅笔 圆珠笔','早饭 米饭 面包','冷 冬天'].map(x=>x.split(' '));
