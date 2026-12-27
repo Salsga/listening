@@ -68,12 +68,17 @@ function check(ans,acc,short=[]){const a=canon(ans);if(!a)return{ok:false,empty:
  return{ok:false,best,notes:[...new Set(notes)].slice(0,3),hz:!extra.length&&!miss.length,ord,gr:gr&&!same,extra,miss,close:sc%1}}
 // ---------- прогресс. Навык: [уровень 0–3, когда повторить, ошибок, когда менялся]
 const SK=['k','r','a','t','u'],SKN={k:'узнаю',r:'читаю',a:'на слух',t:'помню',u:'использую'},PC=[0,40,75,100],GAP=[0,10*6e4,8*36e5,4*864e5];
-let P={v:2,w:{},s:{},p:{},q:{},d:{},f:{}};
+let P={v:2,w:{},s:{},p:{},q:{},d:{},f:{},xp:{},b:{},rec:{}};
 const num=x=>Array.isArray(x)?[0,1,2,3].map(i=>+x[i]||0):null;
 function merge(o){let ch=false;for(const w in o?.f||{}){const n=o.f[w];if(Array.isArray(n)&&(+n[1]||0)>(P.f[w]?.[1]||0)){P.f[w]=[n[0]?1:0,+n[1]];ch=true}}for(const g of['s','p','q','w'])for(const id in o?.[g]||{}){const src=o[g][id];if(g==='w'||g==='p'){const d=P[g][id]??={};for(const k in src){const n=num(src[k]);if(n&&(!d[k]||n[3]>d[k][3])){d[k]=n;ch=true}}}else{const n=num(src);if(n&&(!P[g][id]||n[3]>P[g][id][3])){P[g][id]=n;ch=true}}}
  // До версии 2 задания на слух считались вместе с узнаванием
  if((o?.v||1)<2)for(const w in o?.w||{}){const x=P.w[w];if(x&&!x.a&&x.k?.[0])x.a=[1,x.k[1],0,x.k[3]]}
- for(const d in o?.d||{})if(/^\d{4}-\d\d-\d\d$/.test(d)&&(+o.d[d]||0)>(P.d[d]||0)){P.d[d]=+o.d[d];ch=true}return ch}
+ for(const d in o?.d||{})if(/^\d{4}-\d\d-\d\d$/.test(d)&&(+o.d[d]||0)>(P.d[d]||0)){P.d[d]=+o.d[d];ch=true}
+ for(const d in o?.xp||{})if(/^\d{4}-\d\d-\d\d$/.test(d)&&(+o.xp[d]||0)>(P.xp[d]||0)){P.xp[d]=+o.xp[d];ch=true}
+ // Победы над боссами и рекорды: остаётся лучший результат
+ for(const id in o?.b||{}){const n=num(o.b[id]);if(n&&n[0]>(P.b[id]?.[0]||0)){P.b[id]=[n[0],Math.max(n[1],P.b[id]?.[1]||0)];ch=true}}
+ for(const id in o?.rec||{}){const n=num(o.rec[id]);if(n&&n[0]>(P.rec[id]?.[0]||0)){P.rec[id]=[n[0],n[1]];ch=true}}
+ const gl=num(o?.goal);if(gl&&gl[0]&&gl[1]>(P.goal?.[1]||0)){P.goal=[gl[0],gl[1]];ch=true}return ch}
 const cell=(g,id,k)=>k?(P[g][id]??={})[k]??=[0,0,0,0]:P[g][id]??=[0,0,0,0];
 const peek=(g,id,k)=>(k?P[g][id]?.[k]:P[g][id])||[0,0,0,0];
 // good: true, false. cap: предел уровня для этого вида задания. hint: подсказка была, уровень не растёт
@@ -173,4 +178,4 @@ function drill(ws,n=5){const nw=ws.filter(w=>!P.w[w]).slice(0,n),old=by(ws.filte
 const byFreq=()=>[...sp.words].sort((a,b)=>sp.freq[b]-sp.freq[a]);
 // Слова, где путаются тоны: ошибки в чтении, которые ещё не исправлены
 const toneBad=()=>Object.keys(P.w).filter(w=>TW[w]&&peek('w',w,'r')[2]&&lv(w,'r')<2);
-return{sp,speaking,stat,lv,flag,setFlag,flagged,varIds,varWords,spc,drill,byFreq,toneBad,W,Z,S,Q,TW,COMBO,topics,topic,info,seg,pyOf,end,isQ,clean,canon,check,lcs,P,merge,mark,peek,wpc,known,ppc,tpc,gpc,SK,SKN,PC,GAMES,smart,review,dueW,hard,errs,mk,HAN,up}})();
+return{by,pri,shuf,weakV,sp,speaking,stat,lv,flag,setFlag,flagged,varIds,varWords,spc,drill,byFreq,toneBad,W,Z,S,Q,TW,COMBO,topics,topic,info,seg,pyOf,end,isQ,clean,canon,check,lcs,P,merge,mark,peek,wpc,known,ppc,tpc,gpc,SK,SKN,PC,GAMES,smart,review,dueW,hard,errs,mk,HAN,up}})();
