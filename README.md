@@ -10,4 +10,4 @@
 
 Произношение иероглифов в карточках (`a/z*.mp3`): записи дикторов Chen Wang и Yue Tan из набора [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Hugo Pierre Lopez, Nicolas Vion), лицензия [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), собраны в общие файлы. Это не аудио учебника.
 
-Звук в `trainer/a/`: слова и слоги из того же набора Audio-CMN (CC BY-SA 4.0, обрезаны и собраны в общие файлы), фразы и часть слов синтезированы моделями Kokoro и Matcha-TTS через sherpa-onnx. Файлы версионируются через `?v=N` в `trainer/index.html`: после правок увеличь номер.
+Звук в `trainer/a/` (им же пользуется приложение Speaking через `speaking/rec.js`): слова и слоги из того же набора Audio-CMN (CC BY-SA 4.0, обрезаны и собраны в общие файлы), фразы и часть слов синтезированы моделями Matcha-TTS (icefall zh-en и baker) и Kokoro через sherpa-onnx, чтение задано пиньинем. Каждая запись проверена четырьмя распознавателями и двумя моделями звуков с тонами, неподтверждённые перечислены в `AUDX` в `trainer/gen.js`. Файлы версионируются через `?v=N` в `trainer/index.html`: после правок увеличь номер.

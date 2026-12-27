@@ -122,3 +122,4 @@ button.xl{padding:12px 24px;text-align:left;border-radius:18px}button.xl b{displ
 
 /* Проверка произношения */
 .prt{width:100%;margin:14px 0 0;--a:#1f7ae0;--b:#5aa5ff;grid-template-columns:auto minmax(0,1fr)}.pcard{background:var(--card);border-radius:24px;padding:20px;margin:16px 0}.pcard .bz,.pcard .bt{text-align:center}.psy{display:flex;justify-content:center;gap:clamp(10px,4vw,28px);text-align:center}.psy div{display:grid;gap:2px}.psy .zh{font-size:clamp(46px,14vw,80px);line-height:1.1}.psy .py{font-size:22px}.psy small{color:var(--soft)}.pex{background:var(--mist);border-radius:18px;padding:14px;margin:16px 0;display:grid;gap:10px}.tn .er{outline:2px solid var(--no)}#pset{min-height:46px}
+.tn svg{display:block;margin:auto}.pcard #tn{margin-top:12px}

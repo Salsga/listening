@@ -27,15 +27,15 @@ function alignCuts(ref, cut, usr) {
 // Высота голоса по кадрам 10 мс
 function track(y, need) {
   const F = 16000, n = y.length;
-  const W = 640, H = 160, fr = [];
+  const W = 480, H = 160, fr = [];
   let top = 0;
   for (let a = 0; a + W * 2 < n; a += H) { let e = 0; for (let i = a; i < a + W; i++) e += y[i] * y[i]; e = Math.sqrt(e / W); top = Math.max(top, e); fr.push({ a, e }); }
   if (top < 0.006) return { ok: false, why: 'Слишком тихо. Говори ближе к микрофону.' };
   for (const f of fr) {
-    f.p = 0; if (f.e < top * 0.12) continue;
+    f.p = 0; if (f.e < top * 0.07) continue;
     const lo = Math.floor(F / 450), hi = Math.floor(F / 70), r = new Float32Array(hi + 2); let best = 0;
     for (let L = lo; L <= hi + 1; L++) { let s = 0, p = 0, q = 0; for (let i = 0; i < W; i += 2) { const u = y[f.a + i], v = y[f.a + i + L]; s += u * v; p += u * u; q += v * v; } r[L] = s / (Math.sqrt(p * q) + 1e-9); best = Math.max(best, r[L]); }
-    if (best < 0.6) continue;
+    if (best < 0.5) continue;
     for (let L = lo + 1; L <= hi; L++) if (r[L] > best * 0.9 && r[L] >= r[L - 1] && r[L] >= r[L + 1]) { const d = (r[L - 1] - r[L + 1]) / (2 * (r[L - 1] - 2 * r[L] + r[L + 1]) - 1e-9); f.p = 12 * Math.log2(F / (L + (Math.abs(d) < 1 ? d : 0))); break; }
   }
   // убрать скачки на октаву и одиночные выбросы
@@ -96,6 +96,6 @@ const netRun = f => { let v = f; toneNet.forEach((L, k) => { v = L.b.map((b, j) 
 function byRef(y, sm, want, ref, med) {
   const R = to16(ref.x, ref.sr), al = ref.cut.length === want.length ? alignCuts(R, ref.cut, y) : null; if (!al) return null;
   const S = sylFeat(sm, al.cut, al.end); if (!S) return null;
-  return { ok: true, sure: true, cost: al.cost, syl: S.map((s, i) => { const p = netRun(s.f), t = want[i], g = p.indexOf(Math.max(...p)); return { want: t, got: g + 1, p, state: !t ? 'skip' : p[t - 1] >= 0.5 ? 'ok' : p[t - 1] < 0.01 && p[g] > 0.95 ? 'bad' : 'unsure', curve: Array.from({ length: 16 }, (_, j) => +s.curve[Math.round(j * 9 / 15)].toFixed(2)) }; }) };
+  return { ok: true, sure: true, cost: al.cost, syl: S.map((s, i) => { const p = netRun(s.f), t = want[i], g = p.indexOf(Math.max(...p)); return { want: t, got: g + 1, p, state: !t ? 'skip' : p[t - 1] >= 0.5 ? 'ok' : p[t - 1] < 0.015 && p[g] > 0.95 ? 'bad' : 'unsure', curve: Array.from({ length: 16 }, (_, j) => +s.curve[Math.round(j * 9 / 15)].toFixed(2)) }; }) };
 }
 if (typeof module !== 'undefined') module.exports = { analyseTones, alignCuts, sylFeat, to16, setTone, track, netRun };
