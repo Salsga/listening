@@ -265,6 +265,8 @@ document.addEventListener('keydown',e=>{if(!sheet.hidden){if(e.key==='Escape')sh
 function nav(id,force){if((location.hash.slice(1)||'')===id||force&&!id&&!location.hash)return route();location.hash=id}
 function route(){if(!sheet.hidden)shut();Voice.stop();const h=location.hash.slice(1),t=byId(h),v=+(h.match(/^v(\d+)$/)||[])[1];if(h==='speaking')spScreen();else if(v>=1&&v<=T.sp.X.length){varScreen(v,GO?.v===v?GO.m:'');GO=null}else t?topic(t):home()}
 addEventListener('hashchange',route);
+// Слово, добавленное в повторение из приложения Speaking в соседней вкладке
+addEventListener('storage',e=>{if(e.key===LS&&e.newValue)try{if(T.merge(JSON.parse(e.newValue))&&!R)route()}catch{}});
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)T.merge(o)}catch{}
 const boot=d=>{if(d?.run){R=d.run;R.t=byId(R.t)||null;R.re=true;before=snapshot();paint()}else route()};
 window.claude?.hot?.snapshot?.(()=>R&&!R.end?{run:{...R,t:R.t?.id}}:{});window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({});
