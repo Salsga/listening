@@ -15,7 +15,7 @@ function listen(live){if(L)L.stop();const m=mode();if(!m)return Promise.resolve(
 let rec=null;
 async function record(ms=5000){if(rec){rec.stop();return null}const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
  return new Promise((ok,no)=>{const ch=[],R=rec=new MediaRecorder(st);R.ondataavailable=e=>ch.push(e.data);R.onstop=()=>{rec=null;st.getTracks().forEach(t=>t.stop());ok(new Blob(ch,{type:R.mimeType}))};R.onerror=no;R.start();setTimeout(()=>rec===R&&R.state==='recording'&&R.stop(),ms)})}
-async function tone(blob,want){const ac=new(window.AudioContext||window.webkitAudioContext)();try{const a=await ac.decodeAudioData(await blob.arrayBuffer());return analyseTones(a.getChannelData(0),a.sampleRate,want)}finally{ac.close()}}
+async function tone(blob,want,ref,cut){const ac=new(window.AudioContext||window.webkitAudioContext)(),pcm=async b=>{const a=await ac.decodeAudioData(await b.arrayBuffer());return{x:a.getChannelData(0),sr:a.sampleRate}};try{const a=await pcm(blob),r=ref&&cut&&cut.length===want.length?{...await pcm(ref),cut}:null;return analyseTones(a.x,a.sr,want,r)}finally{ac.close()}}
 function useDict(d){dict=d;d.onPartial(({text})=>L?.part(text));d.onFinal(({text})=>L?.fin(text));d.onState(({state,reason})=>{if(state==='idle'&&reason&&L&&!L.st)L.end()})}
 let pp=null;const py=()=>pp??=new Promise(r=>{const s=document.createElement('script');s.src='pinyin-pro.js'+APPV;s.onload=()=>r(window.pinyinPro||null);s.onerror=()=>{pp=null;r(null)};document.head.append(s)});
 return{listen,stop:()=>L?.stop(),get on(){return!!L},get ok(){return!!mode()},canRec:()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder),record,get rec(){return!!rec},tone,useDict,py}})();

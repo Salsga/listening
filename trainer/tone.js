@@ -1,9 +1,32 @@
 // Оценка тонов по высоте голоса (основная частота). Работает только для коротких слов.
-// analyseTones(Float32Array samples, sampleRate, expected[]) ; expected: 1-4 или 0 (нейтральный, не оценивается)
-// -> {ok:false, why} | {ok:true, sure, syl:[{want, got, state:'ok'|'bad'|'unsure'|'skip', curve:[полутоны]}]}
-function analyseTones(x, sr, want) {
-  const F = 16000, k = sr / F, n = Math.floor(x.length / k), y = new Float32Array(n);
-  for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.floor(i * k); j < Math.floor((i + 1) * k) || !c; j++) { s += x[j] || 0; c++; } y[i] = s / c; }
+// analyseTones(samples, sampleRate, expected[], ref?) ; expected: 1-4 или 0 (нейтральный, не оценивается)
+// ref: {x, sr, cut:[начала слогов в секундах]} запись диктора, по ней находим границы слогов в голосе ученика
+// -> {ok:false, why} | {ok:true, sure, syl:[{want, got, state:'ok'|'bad'|'unsure'|'skip', p, curve:[полутоны]}]}
+const to16 = (x, sr) => { const k = sr / 16000, n = Math.floor(x.length / k), y = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.floor(i * k); j < Math.floor((i + 1) * k) || !c; j++) { s += x[j] || 0; c++; } y[i] = s / c; } return y; };
+// Спектральные приметы кадра: 14 полос, шаг 10 мс
+function bands(y) {
+  const N = 512, H = 160, o = [], w = Array.from({ length: 400 }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 399)), mel = f => 1127 * Math.log(1 + f / 700), edge = Array.from({ length: 16 }, (_, i) => Math.round((Math.exp((mel(120) + (mel(7000) - mel(120)) * i / 15) / 1127) - 1) * 700 * N / 16000));
+  const co = [], si = []; for (let i = 0; i < N / 2; i++) { co[i] = Math.cos(2 * Math.PI * i / N); si[i] = -Math.sin(2 * Math.PI * i / N); }
+  for (let a = 0; a + 400 <= y.length; a += H) {
+    const re = new Float32Array(N), im = new Float32Array(N); for (let i = 0; i < 400; i++) re[i] = (y[a + i] - 0.95 * (y[a + i - 1] || 0)) * w[i];
+    for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
+    for (let L = 2; L <= N; L <<= 1) for (let i = 0; i < N; i += L) for (let k = 0; k < L / 2; k++) { const c = co[k * N / L], s = si[k * N / L], p = i + k, q = p + L / 2, r = re[q] * c - im[q] * s, m = re[q] * s + im[q] * c; re[q] = re[p] - r; im[q] = im[p] - m; re[p] += r; im[p] += m; }
+    const v = []; for (let b = 0; b < 14; b++) { let e = 1e-7; for (let k = edge[b]; k < edge[b + 2]; k++) e += re[k] * re[k] + im[k] * im[k]; v.push(Math.log(e / (edge[b + 2] - edge[b]))); } o.push(v);
+  }
+  return o;
+}
+// Речь без тишины по краям и выравнивание двух записей одного слова -> границы слогов во второй
+function speech(B) { const e = B.map(v => v.reduce((a, b) => a + b, 0) / 14), s = [...e].sort((a, b) => a - b), hi = s[Math.floor(s.length * 0.97)], lo = s[Math.floor(s.length * 0.05)], th = lo + (hi - lo) * 0.35; let a = 0, b = e.length - 1; const on = i => e[i] > th && (e[i + 1] > th || e[i - 1] > th); while (a < b && !on(a)) a++; while (b > a && !on(b)) b--; return [Math.max(0, a - 4), Math.min(e.length, b + 5)]; }
+function alignCuts(ref, cut, usr) {
+  const A = bands(ref), U = bands(usr), [a0, a1] = speech(A), [u0, u1] = speech(U), nz = (M, a, b) => { const q = M.slice(a, b), m = q[0].map((_, k) => q.reduce((s, v) => s + v[k], 0) / q.length), d = q[0].map((_, k) => Math.sqrt(q.reduce((s, v) => s + (v[k] - m[k]) ** 2, 0) / q.length) + 0.3); return q.map(v => v.map((x, k) => (x - m[k]) / d[k])); };
+  const X = nz(A, a0, a1), Y = nz(U, u0, u1), n = X.length, m = Y.length, D = Array.from({ length: n }, () => new Float32Array(m).fill(1e9)), P = Array.from({ length: n }, () => new Uint8Array(m));
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { let d = 0; for (let k = 0; k < 14; k++) d += Math.abs(X[i][k] - Y[j][k]); if (!i && !j) { D[0][0] = d; continue; } const p = i && j ? D[i - 1][j - 1] : 1e9, q = i ? D[i - 1][j] + d * 0.35 : 1e9, r = j ? D[i][j - 1] + d * 0.35 : 1e9, z = Math.min(p, q, r); D[i][j] = z + d; P[i][j] = z === p ? 0 : z === q ? 1 : 2; }
+  const map = []; let i = n - 1, j = m - 1; while (i > 0 || j > 0) { map[i] = j; const p = P[i][j]; if (p === 0) { i--; j--; } else if (p === 1) i--; else j--; } map[0] = 0;
+  return { cut: cut.map((c, k) => k ? (u0 + (map[Math.max(0, Math.min(n - 1, Math.round(c * 100) - a0))] ?? 0)) : u0), end: u1, cost: D[n - 1][m - 1] / (n + m) };
+}
+// Высота голоса по кадрам 10 мс
+function track(y, need) {
+  const F = 16000, n = y.length;
   const W = 640, H = 160, fr = [];
   let top = 0;
   for (let a = 0; a + W * 2 < n; a += H) { let e = 0; for (let i = a; i < a + W; i++) e += y[i] * y[i]; e = Math.sqrt(e / W); top = Math.max(top, e); fr.push({ a, e }); }
@@ -17,9 +40,14 @@ function analyseTones(x, sr, want) {
   }
   // убрать скачки на октаву и одиночные выбросы
   const v = fr.filter(f => f.p).map(f => f.p).sort((a, b) => a - b), med = v[v.length >> 1];
-  if (v.length < want.length * 6) return { ok: false, why: 'Голос слышен слишком коротко. Скажи слово чуть медленнее.' };
+  if (v.length < need * 6) return { ok: false, why: 'Голос слышен слишком коротко. Скажи слово чуть медленнее.' };
   for (const f of fr) if (f.p) { if (f.p - med > 9) f.p -= 12; else if (med - f.p > 10) f.p += 12; }
   const sm = fr.map((f, i) => { if (!f.p) return 0; const w = fr.slice(Math.max(0, i - 2), i + 3).map(g => g.p).filter(Boolean).sort((a, b) => a - b); return w[w.length >> 1]; });
+  return { ok: true, sm, fr, med };
+}
+function analyseTones(x, sr, want, ref) {
+  const y = to16(x, sr), t0 = track(y, want.length); if (!t0.ok) return t0; const { sm, fr, med } = t0;
+  if (ref && toneNet) { const r = byRef(y, sm, want, ref, med); if (r) return r; }
   // звонкие куски
   let seg = [], s = -1;
   for (let i = 0; i <= sm.length; i++) { if (i < sm.length && sm[i]) { if (s < 0) s = i; } else if (s >= 0) { if (seg.length && s - seg[seg.length - 1][1] < 3) seg[seg.length - 1][1] = i; else seg.push([s, i]); s = -1; } }
@@ -56,4 +84,18 @@ function analyseTones(x, sr, want) {
   });
   return { ok: true, sure, syl };
 }
-if (typeof module !== 'undefined') module.exports = analyseTones;
+// Приметы слогов: форма высоты голоса внутри слога, соседи и длина
+function sylFeat(sm, cut, end) {
+  const N = cut.length, C = cut.map((a, i) => { const b = i + 1 < N ? cut[i + 1] : end, v = []; for (let k = a; k < b; k++) if (sm[k]) v.push([k, sm[k]]); return v.length < 5 ? null : v; });
+  if (C.some(c => !c)) return null; const all = C.flat().map(c => c[1]), mu = all.reduce((a, b) => a + b, 0) / all.length, tot = end - cut[0];
+  const P = C.map(v => { const q = v.slice(Math.floor(v.length * 0.08)); return Array.from({ length: 10 }, (_, j) => { const f = j * (q.length - 1) / 9, a = Math.floor(f), b = Math.min(q.length - 1, a + 1); return q[a][1] + (q[b][1] - q[a][1]) * (f - a) - mu; }); });
+  return P.map((p, i) => ({ curve: p, f: [...p.map(v => v / 5), (p[9] - p[0]) / 5, (Math.min(...p) - Math.min(p[0], p[9])) / 3, i ? P[i - 1][9] / 5 : 0, i ? P[i - 1][4] / 5 : 0, i + 1 < N ? P[i + 1][0] / 5 : 0, i + 1 < N ? P[i + 1][5] / 5 : 0, i ? 1 : 0, i + 1 < N ? 1 : 0, C[i].length / tot, C[i].length / 40, N === 1 ? 1 : 0] }));
+}
+let toneNet = null; const setTone = n => { toneNet = n; };
+const netRun = f => { let v = f; toneNet.forEach((L, k) => { v = L.b.map((b, j) => { let s = b; for (let i = 0; i < v.length; i++) s += v[i] * L.w[i][j]; return k < toneNet.length - 1 ? Math.max(0, s) : s; }); }); const m = Math.max(...v), e = v.map(x => Math.exp(x - m)), t = e.reduce((a, b) => a + b, 0); return e.map(x => x / t); };
+function byRef(y, sm, want, ref, med) {
+  const R = to16(ref.x, ref.sr), al = ref.cut.length === want.length ? alignCuts(R, ref.cut, y) : null; if (!al) return null;
+  const S = sylFeat(sm, al.cut, al.end); if (!S) return null;
+  return { ok: true, sure: true, cost: al.cost, syl: S.map((s, i) => { const p = netRun(s.f), t = want[i], g = p.indexOf(Math.max(...p)); return { want: t, got: g + 1, p, state: !t ? 'skip' : p[t - 1] >= 0.5 ? 'ok' : p[t - 1] < 0.01 && p[g] > 0.95 ? 'bad' : 'unsure', curve: Array.from({ length: 16 }, (_, j) => +s.curve[Math.round(j * 9 / 15)].toFixed(2)) }; }) };
+}
+if (typeof module !== 'undefined') module.exports = { analyseTones, alignCuts, sylFeat, to16, setTone, track, netRun };

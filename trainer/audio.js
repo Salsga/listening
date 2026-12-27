@@ -19,4 +19,5 @@ async function play(t,rate=1){const n=++tok;el.pause();const k=key(t);
  if(t.startsWith('s:'))throw Error('Звук не загрузился. Проверь интернет.');
  try{await device(t,rate)}catch{if(n===tok)throw Error('Звук не загрузился. Проверь интернет и попробуй ещё раз.')}}
 const has=t=>!!key(t);
-return{play,has,warm:t=>{if(key(t))url(t).catch(()=>{})},stop(){tok++;el.pause()}}})();
+const blob=async k=>key(k)?new Blob([await clip(AUDIO[k])],{type:'audio/mpeg'}):null;
+return{play,has,blob,warm:t=>{if(key(t))url(t).catch(()=>{})},stop(){tok++;el.pause()}}})();
