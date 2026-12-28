@@ -64,7 +64,7 @@ const markz=(s,evs)=>{const r=[];for(const e of evs.filter(Boolean)){const i=s.i
 const lines=z=>z.split(/(?=[MF]:)/).map(x=>{const k=x.match(/^([MF]):/);return{w:k?(k[1]==='M'?'男':'女'):'',t:x.replace(/^[MF]:/,'').trim()}}).filter(x=>x.t);
 const evid=(cl,ids)=>ids.flatMap(id=>{const x=it(id);if(x.k==='q')return cl.q[x.i][3].split('……');if(x.k==='t')return cl.t[x.i][2].split('……');if(x.k==='w')return[cl.w[0]];if(x.k==='b')return[cl.b[x.i][0]];return[]}).flatMap(e=>e.split(/(?<=[。？！，])/).length>1&&!cl.z.includes(e)?e.split(/(?<=[。？！])/):[e]);
 const STAT={1:['ok','Проверено автоматически','Текст получен распознаванием: две или больше независимых программ дали одно и то же. С печатным учебником он не сверен, потому что учебника у приложения нет.'],2:['pa','Требует проверки','Программы распознавания расходятся. Спорное место отмечено волнистой линией, не заучивай его без проверки.'],3:['no','Не удалось достоверно распознать','Этот фрагмент лучше проверить на слух или по учебнику.']};
-const spk=w=>w==='M'?'男':w==='F'?'女':'';
+const spk=w=>({M:'男',F:'女',F1:'女1',F2:'女2'})[w]||'';
 const doubt=(h,z,ds)=>{if(!ds?.length)return h;return h+`<span class="db">Спорно: ${ds.map(d=>`<span class="zh">${esc(d)}</span>`).join(', ')}</span>`};
 const seg=c=>SEG[c]||{v:2,s:lines(C[c].z).map(l=>[l.w==='男'?'M':l.w==='女'?'F':'',l.t,PY[l.t]||'','',0,C[c].s])};
 const useful=c=>{const q=C[c].z,o=[];for(const w of Card.split(q.replace(/[MF]:/g,'')))if([...w].length>1&&GL[w]&&PY[w]&&!o.includes(w)&&FREQ(w)<60&&!/^[А-ЯЁ]/.test(GL[w]))o.push(w);return o.sort((a,b)=>FREQ(a)-FREQ(b)).slice(0,10)};
