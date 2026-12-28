@@ -53,13 +53,13 @@ function open(el){const wd=el.parentElement,h=el.textContent,w=wd.textContent,ho
 // Экзамен: сначала предупреждение, чтобы случайное нажатие не испортило результат
 function ask(h){cur.h=h;paint(`<div class="ca"><p><b>Открыть карточку <span lang="zh" class="zh">${h}</span>?</b></p><p>Это подсказка: задание не будет засчитано как решённое самостоятельно.</p><div class="tools">${cur.btn?`<button class="go" data-pick>Выбрать ответ ${cur.letter}</button>`:''}<button data-yes class="${cur.btn?'':'go'}">Открыть карточку</button><button data-close>Отмена</button></div></div>`);$('button',box).focus({preventScroll:true})}
 function close(keep){if(box.hidden)return;box.hidden=true;box.innerHTML='';au.pause();document.querySelectorAll('.zon').forEach(x=>x.classList.remove('zon'));if(!keep&&back?.isConnected&&back.tabIndex===0)back.focus({preventScroll:true})}
-const on=()=>A.CFG.zi!==false;
+const on=z=>{const b=z.closest('button');return!b||!!A.CFG.zo&&b.matches('[data-id]')};
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('close'in d)close();else if(d.say)say(d.say,b);else if(d.h)show(d.h);else if(d.w){const t=box.scrollTop;A.word(d.w,cur.clip||cur.own||'',b);show(cur.h);box.scrollTop=t}else if('pick'in d){const t=cur.btn;close(true);t.click()}
  else if('yes'in d){A.useHint(cur.item);show(cur.h);$('.cx',box)?.focus({preventScroll:true})}});
 // Перехват до обработчиков страницы: нажатие на иероглиф внутри варианта ответа не выбирает ответ
 document.addEventListener('click',e=>{if(box.contains(e.target)||!e.target.closest)return;const z=e.target.closest('z-i');
- if(z&&(on()||!z.closest('button,summary'))){e.preventDefault();e.stopPropagation();return open(z)}
+ if(z&&on(z)&&!z.closest('summary,.tl button,nav,.ty button')){e.preventDefault();e.stopPropagation();return open(z)}
  if(!box.hidden){close();e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){e.stopPropagation();close()}else if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('z-w')){e.preventDefault();open(e.target.firstElementChild)}},true);
 addEventListener('resize',()=>{if(!box.hidden)place()});
