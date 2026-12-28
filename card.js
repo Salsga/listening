@@ -40,13 +40,14 @@ ${z.w.length?`<h4>Сочетания</h4><ul class="cl">${z.w.map(([a,y,g])=>`<l
 <h4>Примеры</h4>${ex.map(([id,s,y,r])=>`<div class="ce"><p lang="zh" class="zh">${mark(s,h)}</p><p class="y">${esc(y)}</p><p>${esc(r)}</p><p class="mut">${id===own?'Из этого задания':'Из записи учебника'}, урок ${les(id)}</p></div>`).join('')}
 ${late?'<p class="mut">Этот иероглиф звучит в записи текущего варианта. Предложение появится здесь после ответа.</p>':''}
 ${!ex.length&&z.o?`<div class="ce"><p lang="zh" class="zh">${mark(z.o[0],h)}</p><p class="y">${esc(z.o[1])}</p><p>${esc(z.o[2])}</p><p class="mut">Дополнительный пример, не из учебника</p></div>`:''}
+${(()=>{const x=w.length>1&&wg?w:h,on=!!A.WD[x];return`<button class="cadd" data-w="${x}" aria-pressed="${on}">${on?'✓ В словаре: ':'+ В словарь: '}<span lang="zh" class="zh">${x}</span></button>`})()}
 ${cur.btn?`<button class="go pick" data-pick>Выбрать ответ ${cur.letter}</button>`:''}`}
 function place(){box.style.cssText='';if(innerWidth<700)return;const r=cur.rect,W=box.offsetWidth,H=box.offsetHeight,g=10;let x=Math.max(12,Math.min(r.left-20,innerWidth-W-12)),y=r.bottom+g;if(y+H>innerHeight-12)y=r.top-H-g;if(y<12){y=Math.max(12,Math.min(r.top-40,innerHeight-H-12));x=r.right+g+W<innerWidth-12?r.right+g:Math.max(12,r.left-W-g)}box.style.left=x+'px';box.style.top=y+'px'}
 const paint=x=>{box.innerHTML=x;box.hidden=false;box.scrollTop=0;place()};
 function show(h){cur.h=h;const i=[...cur.w].indexOf(h);paint(html(h,cur.w,read(h,cur.w,cur.text,cur.at+i)))}
 function open(el){const wd=el.parentElement,h=el.textContent,w=wd.textContent,host=wd.parentElement;let at=0;const tw=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);while(tw.nextNode()&&!wd.contains(tw.currentNode))at+=[...tw.currentNode.data].length;
  const btn=el.closest('button[data-id]'),pl=el.closest('.tk')?.querySelector('.pl'),R=A.R,shown=el.closest('.txt,.rv');
- close(true);back=wd;cur={w,at,text:host.textContent,rect:el.getBoundingClientRect(),btn:btn&&!btn.disabled?btn:null,letter:btn?.querySelector('i')?.textContent||'',clip:shown?pl?.dataset.c:'',item:itemOf(el)};
+ close(true);back=wd;cur={w,at,text:host.textContent,rect:el.getBoundingClientRect(),btn:btn&&!btn.disabled?btn:null,letter:btn?.querySelector('i')?.textContent||'',clip:shown?pl?.dataset.c:'',own:exam()?'':pl?.dataset.c||'',item:itemOf(el)};
  document.querySelectorAll('.zon').forEach(x=>x.classList.remove('zon'));el.classList.add('zon');
  if(cur.item&&!R.hint?.[cur.item])return ask(h);show(h);$('.cx',box)?.focus({preventScroll:true})}
 // Экзамен: сначала предупреждение, чтобы случайное нажатие не испортило результат
@@ -54,7 +55,7 @@ function ask(h){cur.h=h;paint(`<div class="ca"><p><b>Открыть карточ
 function close(keep){if(box.hidden)return;box.hidden=true;box.innerHTML='';au.pause();document.querySelectorAll('.zon').forEach(x=>x.classList.remove('zon'));if(!keep&&back?.isConnected&&back.tabIndex===0)back.focus({preventScroll:true})}
 const on=()=>A.CFG.zi!==false;
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('close'in d)close();else if(d.say)say(d.say,b);else if(d.h)show(d.h);else if('pick'in d){const t=cur.btn;close(true);t.click()}
+ if('close'in d)close();else if(d.say)say(d.say,b);else if(d.h)show(d.h);else if(d.w){const t=box.scrollTop;A.word(d.w,cur.clip||cur.own||'',b);show(cur.h);box.scrollTop=t}else if('pick'in d){const t=cur.btn;close(true);t.click()}
  else if('yes'in d){A.useHint(cur.item);show(cur.h);$('.cx',box)?.focus({preventScroll:true})}});
 // Перехват до обработчиков страницы: нажатие на иероглиф внутри варианта ответа не выбирает ответ
 document.addEventListener('click',e=>{if(box.contains(e.target)||!e.target.closest)return;const z=e.target.closest('z-i');
@@ -64,3 +65,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){e.stop
 addEventListener('resize',()=>{if(!box.hidden)place()});
 return{close,open,split,read,itemOf,blob,on,hidden}})();
 window.closeCard=()=>Card.close(true);
+window.__start();
