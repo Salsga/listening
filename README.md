@@ -1,6 +1,7 @@
 # Подготовка к экзаменам по китайскому
 
 - Listening, уроки 11–23: https://salsga.github.io/listening/
+- Basic Chinese, уроки 13–23: https://salsga.github.io/listening/basic/
 - Speaking, 150 вариантов: https://salsga.github.io/listening/speaking/
 - Тренажёр слов и грамматики (Chinese Vocabulary & Grammar Trainer): https://salsga.github.io/listening/trainer/
 - Speaking, повторение за 30 минут перед экзаменом: https://salsga.github.io/listening/final/
@@ -14,3 +15,5 @@
 Звук в `trainer/a/` (им же пользуется приложение Speaking через `speaking/rec.js`): слова и слоги из того же набора Audio-CMN (CC BY-SA 4.0, обрезаны и собраны в общие файлы), фразы и часть слов синтезированы моделями Matcha-TTS (icefall zh-en и baker) и Kokoro через sherpa-onnx, чтение задано пиньинем. Каждая запись проверена четырьмя распознавателями и двумя моделями звуков с тонами, неподтверждённые перечислены в `AUDX` в `trainer/gen.js`. Файлы версионируются через `?v=N` в `trainer/index.html`: после правок увеличь номер.
 
 Папка `final/` собирается скриптом из `speaking/data-v6.js` и `trainer/`, звук в `final/a/` взят из `trainer/a/` без изменений (те же источники и лицензии). Шрифты: LXGW WenKai (сокращён до нужных иероглифов) и Onest, лицензия SIL OFL 1.1.
+
+Папка `basic/` собирается отдельно, с Listening и Speaking не связана. Порядок черт: hanzi-writer (MIT) и hanzi-writer-data (Make Me a Hanzi, Arphic Public License). Проверка по фото работает только в версии на claude.ai.
