@@ -1,0 +1,8 @@
+// Озвучка: готовые записи (a/*.mp3 подряд в общих файлах), иначе голос устройства
+const Say=(()=>{const el=new Audio(),pk={};let un=false,cur=0,btn=null;const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const off=()=>{if(btn)btn.classList.remove('on');btn=null};el.onended=off;
+const vo=()=>speechSynthesis.getVoices().filter(v=>/^zh[-_](CN|Hans)|^cmn/i.test(v.lang)).sort((a,b)=>(b.localService?1:0)-(a.localService?1:0))[0];
+const dev=t=>{if(!window.speechSynthesis)return no();const v=vo();if(!v&&speechSynthesis.getVoices().length)return no();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(v)u.voice=v;u.rate=.85;u.onend=off;u.onerror=off;speechSynthesis.cancel();speechSynthesis.speak(u)};
+const no=()=>{off();const m=document.getElementById('msg');m.textContent='Для этой фразы нет записи, а китайского голоса на устройстве нет.';m.hidden=false;setTimeout(()=>m.hidden=true,3500)};
+return async(t,b)=>{const me=++cur;el.pause();if(window.speechSynthesis)speechSynthesis.cancel();const same=b&&b===btn;off();if(same)return;btn=b;if(b)b.classList.add('on');const x=window.AUD&&AUD[t.trim()];if(!x)return dev(t.trim());if(!un){un=true;el.src=SIL;el.play().catch(()=>{})}
+try{const f='a/'+x[0]+'.mp3';const buf=await(pk[f]||(pk[f]=fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete pk[f];throw e})));if(me!==cur)return;if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(new Blob([buf.slice(x[1],x[1]+x[2])],{type:'audio/mpeg'}));el.src=el._u;await el.play()}catch(e){if(me===cur){off();if(!(e&&e.name==='AbortError'))dev(t.trim())}}}})();
