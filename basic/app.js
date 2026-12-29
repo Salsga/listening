@@ -162,7 +162,7 @@ if(d.op||d.sj){const id=d.op||d.sj,onR=R&&location.hash==='#do',D=onR?R:Res.d,r=
 if(b.id==='fin'){const L1=isErr()?R.ids:all(RV),n=L1.filter(id=>(R.a[id]===undefined||R.a[id]==='')&&!R.r[id]).length;if(busy)return msg(busy);if(n&&!isErr()&&!sure(b,`Без ответа: ${n}. Точно?`))return;return finish()}
 if(d.ph)return photo(d.ph,+d.j);
 if(d.wr){const w=d.wr;if(w==='anim')return W.hw.animateCharacter();if(w==='hint'){const q=W.res;W.addH&&W.addH();const s=W.hw._quiz?W.hw._quiz._currentStrokeIndex:0;return W.hw.highlightStroke?W.hw.highlightStroke(s||0):0}if(w==='stop'){W.on=0;cells();return show()}
-if(w==='bad')W.queue=W.res.map((x,i)=>x>0?i:-1).filter(i=>i>=0);else{const c=w==='go'&&!W.hard&&W.res.some(x=>x===null)&&W.res.some(x=>x!==null);if(!c)W.res=Array(10).fill(null);W.hard=w==='hard'?1:0;W.queue=W.res.map((x,i)=>x===null?i:-1).filter(i=>i>=0)}W.queue.forEach(i=>W.res[i]=null);W.on=1;next();if(innerWidth<760)$('#mz').scrollIntoView({block:'center'});return}
+if(w==='bad')W.queue=W.res.map((x,i)=>x>0?i:-1).filter(i=>i>=0);else{const c=w==='go'&&!W.hard&&W.res.some(x=>x===null)&&W.res.some(x=>x!==null);if(!c)W.res=Array(10).fill(null);W.hard=w==='hard'?1:0;W.queue=W.res.map((x,i)=>x===null?i:-1).filter(i=>i>=0)}W.queue.forEach(i=>W.res[i]=null);W.on=1;next();$('#mz').scrollIntoView({block:'center'});return}
 if('exp'in d){const t=JSON.stringify(S());try{await navigator.clipboard.writeText(t);msg('Копия в буфере обмена. Вставьте её в заметки.')}catch{dlg('Скопируйте этот текст',t)}return}
 if('imp'in d)return dlg('Вставьте сохранённую копию','',1);
 if('wipe'in d){if(!sure(b,'Удалить все фото?'))return;try{indexedDB.deleteDatabase('bc-photos')}catch{}return msg('Фотографии удалены')}
